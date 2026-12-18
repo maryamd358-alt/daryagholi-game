@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لیگ قهرمانان واژه | دریاقلی</title>
+<style>
+:root{--ink:#243047;--purple:#6854b8;--pink:#f27aa5;--gold:#f3bd4d;--paper:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#e9e4ff,#fff0f4 55%,#fff7dc);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(720px,100%);background:var(--paper);border:3px solid #fff;border-radius:26px;box-shadow:0 15px 45px #55458a22;padding:clamp(20px,4vw,36px)}
+header{text-align:center;margin-bottom:20px}
+.badge{display:inline-block;background:#fce5ef;color:#a33d68;border-radius:99px;padding:7px 15px;font-size:13px;font-weight:bold}
+h1{font-size:clamp(25px,5vw,36px);margin:14px 0 7px;color:var(--purple)}
+.sub{color:#69728a;line-height:1.9;margin:0}
+input{width:100%;padding:15px;border:2px solid #ded9f3;border-radius:14px;font:inherit;font-size:17px;margin:18px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 18px;font-weight:bold}
+.primary{background:var(--purple);color:white;width:100%;font-size:17px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#6b6684;font-size:14px;margin-bottom:14px}
+.track{height:9px;background:#eeeaf8;border-radius:99px;overflow:hidden;margin-bottom:22px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .25s}
+.q{font-size:21px;line-height:1.8;margin:10px 0 18px;font-weight:bold}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{background:#f1effa;color:#33334a;text-align:right;border:2px solid transparent;min-height:62px;line-height:1.6}
+.answer:hover{border-color:#b8aceb}
+.answer.correct{background:#e2f6e9;border-color:#42ad70}
+.answer.wrong{background:#ffeaec;border-color:#e66a79}
+.answer:disabled{cursor:default}
+.feedback{min-height:32px;font-weight:bold;margin:14px 0;color:#6a568f}
+.small{font-size:13px;color:#777;line-height:1.9}
+.center{text-align:center}
+.score{font-size:42px;font-weight:bold;color:var(--purple);margin:12px}
+.review{background:#f6f3ff;border-radius:14px;padding:12px 15px;margin:9px 0;text-align:right;line-height:1.8}
+@media(max-width:520px){.answers{grid-template-columns:1fr}.q{font-size:19px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <span class="badge">فارسی ششم • درس هشتم</span>
+ <h1>🏆 لیگ قهرمانان واژه</h1>
+ <p class="sub">مسابقه‌ی معنی واژه‌های درس «دریاقلی»<br>۲۰ پرسش برای سنجیدن دقت و سرعت تو!</p>
+</header>
+<section id="start">
+ <label for="student">نام و نام خانوادگی‌ات را بنویس:</label>
+ <input id="student" maxlength="40" placeholder="مثلاً: سارا احمدی" autocomplete="name">
+ <p class="small">برای هر پرسش ۱۵ ثانیه فرصت داری. هر پاسخ درست ۵ امتیاز دارد.</p>
+ <button class="primary" id="begin">شروع مسابقه 🚀</button>
+</section>
+<section id="game" hidden>
+ <div class="meta"><span id="who"></span><span id="counter"></span><span>⏱ <b id="timer">۱۵</b> ثانیه</span><span>⭐ <b id="points">۰</b></span></div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <div class="q" id="question"></div>
+ <div class="answers" id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <button class="primary" id="next" hidden>پرسش بعدی ←</button>
+</section>
+<section id="end" hidden class="center">
+ <h1>🎉 مسابقه تمام شد!</h1>
+ <p id="endname"></p>
+ <div class="score" id="finalscore"></div>
+ <p id="remark"></p>
+ <div id="review"></div>
+ <p class="small">برای شرکت دانش‌آموز بعدی، دکمه زیر را بزن و نام او را وارد کن.</p>
+ <button class="primary" id="again">شروع دوباره</button>
+</section>
+</main>
+<script>
+const data = [
+["اوراق‌فروش","فروشنده‌ی کاغذهای باطله و وسایل کهنه","فروشنده‌ی دارو","سازنده‌ی کتاب","فروشنده‌ی خوراکی",0],
+["حاشیه","اطراف و کناره","مرکز و وسط","پایان یک کار","آغاز یک مسیر",0],
+["متوجه شد","آگاه شد و دریافت","فراموش کرد","پنهان شد","خسته شد",0],
+["غافلگیر","ناگهان و بی‌خبر روبه‌رو شدن","از پیش آماده بودن","با آرامش منتظر ماندن","از چیزی دور شدن",0],
+["محاصره","از هر طرف دربرگرفتن","آزاد و رها کردن","با شتاب عبور کردن","پنهان کردن",0],
+["اشغال کردن","تصرف کردن و در اختیار گرفتن","آباد کردن","ترک کردن","نگهداری کردن",0],
+["درنگ","مکث و تأمل","شتاب و عجله","حرکت سریع","فراموشی",0],
+["همت","اراده و کوشش","ترس و نگرانی","اندوه و غم","بی‌حوصلگی",0],
+["توانا","دارای قدرت و توانایی","ناتوان و ضعیف","بی‌خبر","آشفته",0],
+["جان‌فشانی","ازخودگذشتگی و فداکاری","بی‌تفاوتی","ترسیدن","استراحت کردن",0],
+["هوشیاری","آگاهی و بیداری","غفلت و بی‌خبری","خواب‌آلودگی","شتاب‌زدگی",0],
+["بهنگام","به‌موقع","دیرهنگام","بی‌موقع","ناگهانی",0],
+["محدود","دارای حد و اندازه","بی‌پایان","بسیار گسترده","نامشخص",0],
+["وابسته","متکی و پیوسته به چیزی یا کسی","کاملاً مستقل","بیگانه و ناآشنا","دور و جدا",0],
+["جوامع بشری","جامعه‌های انسانی","گروه‌های جانوری","گروه‌های نظامی","سرزمین‌های خالی",0],
+["خروشان","پرخروش و پرتلاطم","آرام و بی‌صدا","کم‌تحرک","خاموش و ساکت",0],
+["خنثی کردن","بی‌اثر کردن","قوی‌تر کردن","آغاز کردن","پنهان کردن",0],
+["نفوذ","راه یافتن و وارد شدن","بیرون رفتن","عقب‌نشینی کردن","ایستادگی کردن",0],
+["تلفات","کشته‌ها و آسیب‌دیدگان یک حادثه یا جنگ","پیروزی‌ها","امکانات و تجهیزات","برنامه‌ها",0],
+["سرنوشت‌ساز","تعیین‌کننده‌ی سرنوشت و آینده","بی‌اهمیت","فراموش‌شدنی","تکراری",0]
+];
+const $=id=>document.getElementById(id);
+let index=0,score=0,name="",time=15,tick=null,locked=false,missed=[];
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function start(){
+ name=$("student").value.trim(); if(!name){$("student").focus();return}
+ index=0;score=0;missed=[];$("start").hidden=true;$("end").hidden=true;$("game").hidden=false;$("who").textContent="👤 "+name;show();
+}
+function show(){
+ locked=false;clearInterval(tick);time=15;
+ const d=data[index];$("counter").textContent=`پرسش ${fa(index+1)} از ۲۰`;$("points").textContent=fa(score);$("timer").textContent=fa(time);
+ $("fill").style.width=(index/20*100)+"%";$("question").textContent=d[0]+" یعنی چه؟";
+ $("feedback").textContent="";$("next").hidden=true;$("answers").innerHTML="";
+ let opts=d.slice(1,5).map((v,i)=>({v,correct:i===d[5]}));
+ // Shuffle options while retaining correct answer.
+ opts.sort(()=>Math.random()-.5);
+ opts.forEach(o=>{let b=document.createElement("button");b.className="answer";b.textContent=o.v;b.onclick=()=>choose(b,o.correct);$("answers").appendChild(b)});
+ tick=setInterval(()=>{time--;$("timer").textContent=fa(time);if(time<=0){clearInterval(tick);choose(null,false,true)}},1000);
+}
+function choose(btn,correct,timeout=false){
+ if(locked)return;locked=true;clearInterval(tick);
+ [...$("answers").children].forEach(b=>{b.disabled=true;const d=data[index];if(b.textContent===d[d[5]+1])b.classList.add("correct")});
+ if(correct){score+=5;$("feedback").textContent="آفرین! پاسخ درست بود. ⭐";$("points").textContent=fa(score)}
+ else{$("feedback").textContent=timeout?"زمان تمام شد!":"این بار درست نبود؛ پاسخ درست سبز شده است.";missed.push({word:data[index][0],answer:data[index][data[index][5]+1]});if(btn)btn.classList.add("wrong")}
+ $("next").textContent=index===19?"دیدن نتیجه 🏁":"پرسش بعدی ←";$("next").hidden=false;
+}
+function finish(){
+ $("game").hidden=true;$("end").hidden=false;$("endname").textContent="نتیجه‌ی "+name;
+ $("finalscore").textContent=fa(score)+" از ۱۰۰";
+ $("remark").textContent=score>=90?"درخشان بودی؛ قهرمان واژه‌ها! 🏆":score>=70?"آفرین! واژه‌ها را خوب می‌شناسی. 🌟":score>=50?"خوب پیش رفتی؛ با یک مرور، بهتر هم می‌شوی. 🌱":"تمرین بیشتر، تو را قوی‌تر می‌کند. دوباره تلاش کن! 💪";
+ $("review").innerHTML=missed.length?("<h3>واژه‌هایی که بهتر است مرور کنی:</h3>"+missed.map(x=>`<div class="review"><b>${x.word}</b>: ${x.answer}</div>`).join("")):"همه‌ی پرسش‌ها را درست پاسخ دادی؛ عالی بود!";
+}
+$("begin").onclick=start;
+$("student").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+$("next").onclick=()=>{index++;if(index>=20)finish();else show()};
+$("again").onclick=()=>{$("end").hidden=true;$("game").hidden=true;$("start").hidden=false;$("student").value="";$("student").focus()};
+</script>
+</body></html>
